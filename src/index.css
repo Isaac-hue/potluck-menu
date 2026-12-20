@@ -1,0 +1,112 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #faf7f0;
+  --paper-warm: #f3ede0;
+  --ink: #1a1715;
+  --pink: #ff4fa3;
+  --sky: #2ea6e8;
+  --tangerine: #ff5a2c;
+  --purple: #8a3ffc;
+  --lime: #57c82e;
+  --butter: #ffd43b;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(rgba(26, 23, 21, 0.06) 1px, transparent 0),
+    radial-gradient(rgba(255, 79, 163, 0.05) 1px, transparent 0);
+  background-size: 22px 22px, 37px 37px;
+  background-position: 0 0, 11px 11px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Fredoka', system-ui, sans-serif;
+}
+
+.font-hand {
+  font-family: 'Caveat', cursive;
+}
+
+.zine-card {
+  background: #ffffff;
+  border: 2.5px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  border-radius: 1.15rem;
+}
+
+.zine-card-soft {
+  background: #fffdf8;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  border-radius: 1rem;
+}
+
+.zine-btn {
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.zine-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.zine-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.zine-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  box-shadow: 1px 1px 0 var(--ink);
+}
+
+.zine-pill {
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  border-radius: 9999px;
+}
+
+.zine-input {
+  background: #ffffff;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  box-shadow: inset 2px 2px 0 rgba(26, 23, 21, 0.06);
+  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.zine-input:focus {
+  outline: none;
+  box-shadow: 3px 3px 0 var(--sky);
+}
+
+.sticker-tilt-left {
+  transform: rotate(-1.5deg);
+}
+
+.sticker-tilt-right {
+  transform: rotate(1.5deg);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

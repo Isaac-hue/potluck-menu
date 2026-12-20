@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "Dish": {
+      "title": "Potluck Dish",
+      "description": "A dish logged by the host on the live potluck menu.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Dish name shown on the menu",
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "description": "Menu category",
+          "pattern": "^(mains|sides|snacks|desserts|drinks)$"
+        },
+        "broughtBy": {
+          "type": "string",
+          "description": "First name or group who brought the dish",
+          "maxLength": 50
+        },
+        "dietaryTags": {
+          "type": "array",
+          "description": "Dietary and allergen badges (vegan, vegetarian, gf, spicy, nuts, dairy)"
+        },
+        "description": {
+          "type": "string",
+          "description": "Short description or serving note",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Availability status on the table",
+          "pattern": "^(available|low|out)$"
+        },
+        "createdByUid": {
+          "type": "string",
+          "description": "Host Firebase Auth UID",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "broughtBy",
+        "dietaryTags",
+        "description",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Guest Plate Order",
+      "description": "A plate order submitted by a guest via the backend to be served by the host.",
+      "type": "object",
+      "properties": {
+        "guestName": {
+          "type": "string",
+          "description": "Guest display name entered at order time",
+          "maxLength": 60
+        },
+        "items": {
+          "type": "array",
+          "description": "List of ordered dishes with dishId, dishName, and quantity"
+        },
+        "note": {
+          "type": "string",
+          "description": "Optional portion or plating note",
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "description": "Live serving status",
+          "pattern": "^(queued|plating|served|cancelled)$"
+        },
+        "clientTokenHash": {
+          "type": "string",
+          "description": "SHA-256 hash of the guest receipt token for private order tracking and cancellation",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO-8601 creation timestamp",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": [
+        "guestName",
+        "items",
+        "note",
+        "status",
+        "clientTokenHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PartyConfig": {
+      "title": "Party Kitchen Config",
+      "description": "Public non-PII kitchen open/paused state for the potluck.",
+      "type": "object",
+      "properties": {
+        "kitchenOpen": {
+          "type": "boolean",
+          "description": "Whether guests can currently submit new plate orders"
+        },
+        "pausedMessage": {
+          "type": "string",
+          "description": "Message shown to guests when ordering is paused",
+          "maxLength": 160
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO-8601 last update timestamp",
+          "maxLength": 40
+        }
+      },
+      "required": ["kitchenOpen", "pausedMessage", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/dishes/{dishId}": {
+      "schema": "Dish",
+      "description": "Publicly readable potluck menu managed exclusively by the authenticated host."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Server-created guest plate orders readable and status-updatable in real time by the authenticated host."
+    },
+    "/partyConfig/{configId}": {
+      "schema": "PartyConfig",
+      "description": "Public kitchen open/paused status (doc 'main') managed by the host."
+    }
+  }
+}

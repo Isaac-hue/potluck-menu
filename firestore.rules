@@ -1,0 +1,116 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection dishes/{dishId} -> name: string (1..80), category: enum ('mains'|'sides'|'snacks'|'desserts'|'drinks'),
+//     broughtBy: string (0..50), dietaryTags: list<string> (0..6 unique from enum), description: string (0..240),
+//     status: enum ('available'|'low'|'out'), createdByUid: string (immutable, 1..128), createdAt: string (immutable, 10..40), updatedAt: string (10..40)
+//   Collection orders/{orderId} -> guestName: string (immutable, 1..60), items: list (immutable, 1..20), note: string (immutable, 0..240),
+//     status: enum ('queued'|'plating'|'served'|'cancelled'), clientTokenHash: string (immutable, 64 hex), createdAt: string (immutable, 10..40), updatedAt: string (10..40)
+//   Collection partyConfig/{configId} (doc ID 'main') -> kitchenOpen: bool, pausedMessage: string (0..160), updatedAt: string (10..40)
+//
+// Access Matrix:
+//   dishes/{dishId}: get/list -> public (no PII, explicitly requested guest menu); create/update/delete -> bootstrapped host only
+//   orders/{orderId}: get/list -> bootstrapped host only; create/delete -> server only (denied in client rules); update -> bootstrapped host only (status + updatedAt only)
+//   partyConfig/{configId}: get (doc 'main') -> public (no PII kitchen open/paused banner); list/create/update (doc 'main') -> bootstrapped host only; delete -> denied
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isHost() {
+      return isAuthenticated()
+        && request.auth.token.email == 'isaacboakye075@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidTimestampString(val) {
+      return val is string && val.size() >= 10 && val.size() <= 40;
+    }
+
+    function isValidDish(data) {
+      return data.keys().hasAll([
+          'name', 'category', 'broughtBy', 'dietaryTags',
+          'description', 'status', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'category', 'broughtBy', 'dietaryTags',
+          'description', 'status', 'createdByUid', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.category in ['mains', 'sides', 'snacks', 'desserts', 'drinks']
+        && data.broughtBy is string && data.broughtBy.size() <= 50
+        && data.dietaryTags is list
+        && data.dietaryTags.size() <= 6
+        && data.dietaryTags.hasOnly(['vegan', 'vegetarian', 'gf', 'spicy', 'nuts', 'dairy'])
+        && data.dietaryTags.toSet().size() == data.dietaryTags.size()
+        && data.description is string && data.description.size() <= 240
+        && data.status in ['available', 'low', 'out']
+        && data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128
+        && isValidTimestampString(data.createdAt)
+        && isValidTimestampString(data.updatedAt);
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'guestName', 'items', 'note', 'status', 'clientTokenHash', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'guestName', 'items', 'note', 'status', 'clientTokenHash', 'createdAt', 'updatedAt'
+        ])
+        && data.guestName is string && data.guestName.size() >= 1 && data.guestName.size() <= 60
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 20
+        && data.note is string && data.note.size() <= 240
+        && data.status in ['queued', 'plating', 'served', 'cancelled']
+        && data.clientTokenHash is string && data.clientTokenHash.size() == 64 && data.clientTokenHash.matches("^[a-f0-9]{64}$")
+        && isValidTimestampString(data.createdAt)
+        && isValidTimestampString(data.updatedAt);
+    }
+
+    function isValidPartyConfig(data) {
+      return data.keys().hasAll(['kitchenOpen', 'pausedMessage', 'updatedAt'])
+        && data.keys().hasOnly(['kitchenOpen', 'pausedMessage', 'updatedAt'])
+        && data.kitchenOpen is bool
+        && data.pausedMessage is string && data.pausedMessage.size() <= 160
+        && isValidTimestampString(data.updatedAt);
+    }
+
+    match /dishes/{dishId} {
+      allow get, list: if true;
+      allow create: if isHost()
+        && isValidDish(request.resource.data)
+        && request.resource.data.createdByUid == request.auth.uid;
+      allow update: if isHost()
+        && isValidDish(request.resource.data)
+        && areImmutableFieldsUnchanged(['createdByUid', 'createdAt']);
+      allow delete: if isHost();
+    }
+
+    match /orders/{orderId} {
+      allow get, list: if isHost();
+      allow create, delete: if false;
+      allow update: if isHost()
+        && isValidOrder(request.resource.data)
+        && areImmutableFieldsUnchanged(['guestName', 'items', 'note', 'clientTokenHash', 'createdAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']);
+    }
+
+    match /partyConfig/{configId} {
+      allow get: if configId == 'main';
+      allow list: if isHost();
+      allow create, update: if isHost()
+        && configId == 'main'
+        && isValidPartyConfig(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

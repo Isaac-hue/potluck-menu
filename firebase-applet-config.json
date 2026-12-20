@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyAuJQ4KTo8o7oKqFak6_b1iZaJz5BsnOpE",
+  "appId": "1:142947654748:web:a2470fe89b6871bb7e5a99",
+  "authDomain": "indigo-bit-b7jcg.firebaseapp.com",
+  "messagingSenderId": "142947654748",
+  "projectId": "indigo-bit-b7jcg",
+  "projectNumber": "142947654748",
+  "storageBucket": "indigo-bit-b7jcg.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "potluck-menu-db"
+}
